@@ -6,7 +6,7 @@
 
 A pink mochi spot-the-difference game for the make.fun competition.
 
-Find 7 Differences. Link the Clues. Awaken the Crystal.
+Chain Your Finds. Pulse Toward the Next Hidden Difference.
 
 MOCHI MEMORY LINK — 72 SCENES · 504 DIFFERENCES · 6 WORLDS · 3 DIFFICULTIES.
 Two near-identical pictures stand either side of a memory crystal. Every
