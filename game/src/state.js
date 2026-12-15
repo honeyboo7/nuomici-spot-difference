@@ -16,7 +16,7 @@ export function createGame() {
     score: 0, streak: 0, bestStreak: 0, mistakes: 0, hintsLeft: 3,
     timeLeft: DIFFICULTIES[1].seconds, playing: true, cleared: false, failed: false,
     paused: false, showMap: false, magnifier: false, mouse: { x: 640, y: 360 },
-    marks: [], particles: [], hintPulse: null, lastFindAt: -99, elapsed: 0,
+    marks: [], particles: [], hintPulse: null, pulse: null, lastFindAt: -99, elapsed: 0,
     progress: loadProgress(), message: '', messageUntil: 0,
   };
 }
@@ -27,7 +27,7 @@ export function startScene(game, sceneIndex, keepScore = true) {
   game.timeLeft = diff.seconds; game.hintsLeft = diff.hints;
   game.streak = 0; game.mistakes = 0; game.cleared = false; game.failed = false;
   game.playing = true; game.paused = false; game.showMap = false;
-  game.marks = []; game.particles = []; game.hintPulse = null; game.lastFindAt = -99;
+  game.marks = []; game.particles = []; game.hintPulse = null; game.pulse = null; game.lastFindAt = -99;
   if (!keepScore) game.score = 0;
   return game;
 }
@@ -61,6 +61,15 @@ export function findDifference(game, diff) {
   game.score += gained;
   game.message = chained ? `Chain x${game.streak}! +${gained}` : `Linked! +${gained}`;
   game.messageUntil = game.elapsed + 1.6;
+  // Chain Pulse: at chain x3+ the crystal hums around one hiding difference
+  // (a broad glow, never the exact spot) — the chain changes how you hunt.
+  const hiding = game.scene.differences.filter((d) => !d.found);
+  if (game.streak >= 3 && hiding.length) {
+    const t = hiding.reduce((a, b) => Math.abs(b.x - 271) < Math.abs(a.x - 271) ? b : a);
+    game.pulse = { x: t.x, y: t.y, at: game.elapsed };
+    game.message = `CHAIN PULSE x${game.streak} — the crystal hums near a hiding difference`;
+    game.messageUntil = game.elapsed + 2.2;
+  }
   if (remainingCount(game) === 0) clearScene(game);
   return 'found';
 }

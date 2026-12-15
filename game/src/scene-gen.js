@@ -14,14 +14,14 @@ export function generateScene(sceneIndex) {
   const cols = 9, rows = 6, objects = [];
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      if (rng() < 0.12) continue; // breathing room
+      if (rng() < 0.30) continue; // breathing room: fewer, bigger objects
       const depth = row / (rows - 1);
       objects.push({
         id: `o${row}-${col}`,
         kind: pick(rng, world.kinds),
         x: 44 + col * ((PANEL.w - 88) / (cols - 1)) + range(rng, -13, 13),
         y: 74 + row * 62 + range(rng, -9, 9),
-        size: range(rng, 30, 40) + depth * 26,
+        size: range(rng, 36, 47) + depth * 30,
         color: pick(rng, world.palette),
         row, col,
       });

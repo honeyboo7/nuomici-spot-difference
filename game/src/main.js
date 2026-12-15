@@ -8,7 +8,7 @@ import { validateAllScenes } from './scene-gen.js';
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const game = createGame();
-startScene(game, 13, false);
+startScene(game, 27, false);
 const shot = new URLSearchParams(location.search).get('shot');
 const staged = applyShot(game, shot);
 attachInput(canvas, game);

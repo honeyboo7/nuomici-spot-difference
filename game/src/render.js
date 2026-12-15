@@ -83,11 +83,14 @@ function drawPanel(ctx, game, side, x) {
   for (const d of game.scene.differences) {
     if (!d.found) continue;
     const pulse = 1 + Math.sin(game.elapsed * 4 + d.x) * 0.05;
+    const fresh = game.elapsed - (d.foundAt ?? 0) < 6;
+    ctx.globalAlpha = fresh ? 1 : 0.55;
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7;
     ctx.beginPath(); ctx.arc(d.x, d.y, d.size * 0.72 * pulse, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = COLORS.deepPink; ctx.lineWidth = 4;
+    ctx.strokeStyle = COLORS.deepPink; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.arc(d.x, d.y, d.size * 0.72 * pulse, 0, Math.PI * 2); ctx.stroke();
     drawStar(ctx, d.x + d.size * 0.62, d.y - d.size * 0.62, 11, COLORS.gold);
+    ctx.globalAlpha = 1;
   }
   // miss marks + hint pulse
   for (const m of game.marks) {
@@ -101,6 +104,19 @@ function drawPanel(ctx, game, side, x) {
     const t = (game.elapsed - game.hintPulse.at) / 2.2;
     ctx.strokeStyle = `rgba(255,200,87,${1 - t})`; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.arc(game.hintPulse.x, game.hintPulse.y, 26 + t * 58, 0, Math.PI * 2); ctx.stroke();
+  }
+  if (game.pulse && game.elapsed - game.pulse.at < 2.6) {
+    const t = (game.elapsed - game.pulse.at) / 2.6;
+    const r = 74 + Math.sin(game.elapsed * 5) * 7;
+    const g = ctx.createRadialGradient(game.pulse.x, game.pulse.y, 8, game.pulse.x, game.pulse.y, r);
+    g.addColorStop(0, `rgba(255,127,174,${0.42 * (1 - t * 0.5)})`);
+    g.addColorStop(1, 'rgba(255,127,174,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(game.pulse.x, game.pulse.y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(232,78,134,${1.0 * (1 - t * 0.5)})`; ctx.lineWidth = 5;
+    ctx.setLineDash([12, 9]); ctx.lineDashOffset = -game.elapsed * 40;
+    ctx.beginPath(); ctx.arc(game.pulse.x, game.pulse.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
   }
   ctx.restore();
 }
@@ -137,7 +153,7 @@ function drawChains(ctx, game) {
     const fy = facetY(i);
     const age = Math.min(1, (game.elapsed - (d.foundAt ?? 0)) / 0.55);
     ctx.save();
-    ctx.strokeStyle = COLORS.pink; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+    ctx.strokeStyle = COLORS.pink; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
     ctx.shadowColor = COLORS.pink; ctx.shadowBlur = 12;
     ctx.setLineDash([10, 7]); ctx.lineDashOffset = -game.elapsed * 46;
     const lx = PANEL.leftX + d.x, rx = PANEL.rightX + d.x, y = PANEL.y + d.y;
@@ -163,10 +179,11 @@ function drawHud(ctx, game) {
   grad.addColorStop(0, '#ffeef5'); grad.addColorStop(0.55, '#fff6f1'); grad.addColorStop(1, '#ffe3ee');
   ctx.fillStyle = grad; ctx.fillRect(0, 0, VIEW.w, VIEW.h);
   drawShape(ctx, 'mochi', 52, 48, 56, '#ffd9e8');
-  text(ctx, 'MOCHI MEMORY LINK', 92, 36, 34, COLORS.ink);
+  text(ctx, 'MOCHI MEMORY LINK', 92, 30, 32, COLORS.ink);
+  text(ctx, 'Find 7 Differences. Link the Clues. Awaken the Crystal.', 94, 58, 17, COLORS.deepPink, 'left', 800);
   let x = 92;
   for (const label of ['72 SCENES', `${TOTAL_DIFFS} DIFFERENCES`, '6 WORLDS', '3 DIFFICULTIES']) {
-    x += chip(ctx, x, 62, label, '#ffffff') + 8;
+    x += chip(ctx, x, 74, label, '#ffffff') + 8;
   }
   // right stats
   const low = game.timeLeft < 20 && game.playing;
