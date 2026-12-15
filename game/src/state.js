@@ -67,7 +67,7 @@ export function findDifference(game, diff) {
   if (game.streak >= 3 && hiding.length) {
     const t = hiding.reduce((a, b) => Math.abs(b.x - 271) < Math.abs(a.x - 271) ? b : a);
     game.pulse = { x: t.x, y: t.y, at: game.elapsed };
-    game.message = `CHAIN PULSE x${game.streak} — the crystal hums near a hiding difference`;
+    game.message = `CHAIN PULSE x${game.streak} — a hidden difference is nearby`;
     game.messageUntil = game.elapsed + 2.2;
   }
   if (remainingCount(game) === 0) clearScene(game);

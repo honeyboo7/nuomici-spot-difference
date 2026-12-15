@@ -153,7 +153,7 @@ function drawChains(ctx, game) {
     const fy = facetY(i);
     const age = Math.min(1, (game.elapsed - (d.foundAt ?? 0)) / 0.55);
     ctx.save();
-    ctx.strokeStyle = COLORS.pink; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    ctx.strokeStyle = COLORS.pink; ctx.lineWidth = 5; ctx.shadowColor = 'rgba(232,78,134,.55)'; ctx.shadowBlur = 7; ctx.lineCap = 'round';
     ctx.shadowColor = COLORS.pink; ctx.shadowBlur = 12;
     ctx.setLineDash([10, 7]); ctx.lineDashOffset = -game.elapsed * 46;
     const lx = PANEL.leftX + d.x, rx = PANEL.rightX + d.x, y = PANEL.y + d.y;
@@ -180,7 +180,7 @@ function drawHud(ctx, game) {
   ctx.fillStyle = grad; ctx.fillRect(0, 0, VIEW.w, VIEW.h);
   drawShape(ctx, 'mochi', 52, 48, 56, '#ffd9e8');
   text(ctx, 'MOCHI MEMORY LINK', 92, 30, 32, COLORS.ink);
-  text(ctx, 'Find 7 Differences. Link the Clues. Awaken the Crystal.', 94, 58, 17, COLORS.deepPink, 'left', 800);
+  text(ctx, 'Chain Your Finds. Pulse Toward the Next Hidden Difference.', 94, 58, 17, COLORS.deepPink, 'left', 800);
   let x = 92;
   for (const label of ['72 SCENES', `${TOTAL_DIFFS} DIFFERENCES`, '6 WORLDS', '3 DIFFICULTIES']) {
     x += chip(ctx, x, 74, label, '#ffffff') + 8;
@@ -277,8 +277,13 @@ function drawAtlas(ctx, game) {
     for (let s = 0; s < 12; s++) {
       const idx = wi * 12 + s, x = 130 + s * 88, done = game.progress[idx];
       const current = idx === game.sceneIndex;
-      rrect(ctx, x, y + 30, 76, 44, 12, current ? COLORS.pink : done ? '#ffe3ee' : '#f1e7f5');
-      text(ctx, String(idx + 1), x + 38, y + 46, 19, current ? '#ffffff' : COLORS.ink, 'center');
+      const tg = ctx.createLinearGradient(x, y + 30, x, y + 74);
+      tg.addColorStop(0, world.sky[0]); tg.addColorStop(1, world.sky[1]);
+      rrect(ctx, x, y + 30, 76, 44, 12, tg);
+      ctx.fillStyle = world.ground; ctx.fillRect(x + 3, y + 62, 70, 9);
+      drawShape(ctx, world.kinds[0], x + 58, y + 52, 30, world.accent);
+      if (current) { ctx.strokeStyle = COLORS.deepPink; ctx.lineWidth = 3.5; ctx.strokeRect(x + 2, y + 32, 72, 40); }
+      text(ctx, String(idx + 1), x + 22, y + 48, 19, COLORS.ink, 'center');
       if (done) for (let k = 0; k < done.stars; k++) drawStar(ctx, x + 24 + k * 14, y + 66, 6, COLORS.gold);
       else text(ctx, '7 to find', x + 38, y + 66, 12, current ? '#ffffff' : '#a58bb0', 'center', 700);
       game.buttons.push({ id: `scene:${idx}`, x, y: y + 30, w: 76, h: 44 });
