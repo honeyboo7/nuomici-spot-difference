@@ -6,6 +6,8 @@
 
 A pink mochi spot-the-difference game for the make.fun competition.
 
+Find 7 Differences. Link the Clues. Awaken the Crystal.
+
 MOCHI MEMORY LINK — 72 SCENES · 504 DIFFERENCES · 6 WORLDS · 3 DIFFICULTIES.
 Two near-identical pictures stand either side of a memory crystal. Every
 difference you find throws a pink light-chain between the twins and lights
@@ -15,6 +17,9 @@ one facet of the crystal; find all 7 to complete it.
   Bakery, Star Observatory, Coral Reef, Snow Village — 12 each), each with
   exactly 7 validated differences: recolor, vanish, accessory, pattern,
   grow, shrink. 72 × 7 = 504, every one with a unique id and coordinate.
+- Chain Pulse: at chain x3+ the crystal releases a pulse that glows around
+  one hiding difference's neighbourhood — never the exact spot — so keeping
+  the chain alive changes how you hunt.
 - Memory Link chain: a find scores 120 + 25 per chain step, plus a 60-point
   chain bonus when finds land within 9 seconds of each other; clearing adds
   4 points per second left. A miss breaks the chain, costs 40 points and 5 seconds.
