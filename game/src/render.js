@@ -5,7 +5,7 @@ import { VIEW, PANEL, CRYSTAL_X, COLORS, DIFFICULTIES, formatTime, TOTAL_DIFFS }
 import { WORLDS, sceneName } from './worlds.js';
 import { rightVariant } from './scene-gen.js';
 import { drawShape, drawStar } from './shapes.js';
-import { foundCount, remainingCount, clearedScenes } from './state.js';
+import { foundCount, remainingCount, clearedScenes, echoActive } from './state.js';
 import { mulberry32 } from './random.js';
 
 const FONT = '"Avenir Next","Trebuchet MS",Verdana,sans-serif';
@@ -180,7 +180,7 @@ function drawHud(ctx, game) {
   ctx.fillStyle = grad; ctx.fillRect(0, 0, VIEW.w, VIEW.h);
   drawShape(ctx, 'mochi', 52, 48, 56, '#ffd9e8');
   text(ctx, 'MOCHI MEMORY LINK', 92, 30, 32, COLORS.ink);
-  text(ctx, 'Chain Your Finds. Pulse Toward the Next Hidden Difference.', 94, 58, 17, COLORS.deepPink, 'left', 800);
+  text(ctx, 'Hold to Blink the Twins. Spot the Changes. Link the Clues.', 94, 58, 17, COLORS.deepPink, 'left', 800);
   let x = 92;
   for (const label of ['72 SCENES', `${TOTAL_DIFFS} DIFFERENCES`, '6 WORLDS', '3 DIFFICULTIES']) {
     x += chip(ctx, x, 74, label, '#ffffff') + 8;
@@ -196,7 +196,7 @@ function drawHud(ctx, game) {
   rrect(ctx, 1156, 16, 104, 62, 16, game.streak >= 3 ? COLORS.gold : '#ffffff');
   text(ctx, 'CHAIN', 1208, 33, 14, '#8a6d8f', 'center');
   text(ctx, `x${game.streak}`, 1208, 58, 28, COLORS.ink, 'center');
-  text(ctx, `Scene ${game.sceneIndex + 1}/72 · ${sceneName(game.sceneIndex)} · ${DIFFICULTIES[game.difficulty].name}`,
+  text(ctx, `Scene ${game.sceneIndex + 1}/72 · ${sceneName(game.sceneIndex)} · ${DIFFICULTIES[game.difficulty].name.slice(0,4)}`,
     1258, 94, 17, '#8a6d8f', 'right', 700);
 }
 
@@ -225,13 +225,15 @@ function drawBottom(ctx, game) {
   } else {
     text(ctx, 'MEMORY LINK: click a difference in either picture', 640, 606, 19, '#8a6d8f', 'center', 700);
   }
-  button(ctx, game, 'hint', 486, 632, 150, `HINT · ${game.hintsLeft}`, COLORS.gold);
-  button(ctx, game, 'magnifier', 648, 632, 176, game.magnifier ? 'LENS ON' : 'MAGNIFIER', game.magnifier ? COLORS.mint : '#ffffff');
-  button(ctx, game, 'map', 836, 632, 150, 'ATLAS 72');
-  button(ctx, game, 'prev', 998, 632, 64, '‹');
-  button(ctx, game, 'next', 1074, 632, 64, '›');
-  button(ctx, game, 'difficulty', 1150, 632, 104, DIFFICULTIES[game.difficulty].name, '#ffe3ee');
-  text(ctx, 'H hint · M lens · A atlas · ←/→ scene · 1/2/3 difficulty', 872, 700, 15, '#b08bb4', 'center', 600);
+  const echoReady = game.elapsed >= game.echoCooldownUntil;
+  button(ctx, game, 'echo', 486, 632, 150, echoActive(game) ? 'ECHO ON' : echoReady ? 'ECHO · HOLD' : `ECHO ${Math.ceil(game.echoCooldownUntil - game.elapsed)}s`, echoActive(game) ? COLORS.deepPink : '#ffd3e4', echoActive(game) ? '#ffffff' : COLORS.ink);
+  button(ctx, game, 'hint', 648, 632, 130, `HINT · ${game.hintsLeft}`, COLORS.gold);
+  button(ctx, game, 'magnifier', 790, 632, 150, game.magnifier ? 'LENS ON' : 'MAGNIFIER', game.magnifier ? COLORS.mint : '#ffffff');
+  button(ctx, game, 'map', 952, 632, 120, 'ATLAS 72');
+  button(ctx, game, 'prev', 1084, 632, 52, '‹');
+  button(ctx, game, 'next', 1144, 632, 52, '›');
+  button(ctx, game, 'difficulty', 1196, 632, 58, DIFFICULTIES[game.difficulty].name.slice(0,4), '#ffe3ee');
+  text(ctx, 'Hold E echo · H hint · M lens · A atlas · ←/→ scene', 872, 700, 15, '#b08bb4', 'center', 600);
 }
 
 function drawMagnifier(ctx, game) {
@@ -283,7 +285,7 @@ function drawAtlas(ctx, game) {
       ctx.fillStyle = world.ground; ctx.fillRect(x + 3, y + 62, 70, 9);
       drawShape(ctx, world.kinds[0], x + 58, y + 52, 30, world.accent);
       if (current) { ctx.strokeStyle = COLORS.deepPink; ctx.lineWidth = 3.5; ctx.strokeRect(x + 2, y + 32, 72, 40); }
-      text(ctx, String(idx + 1), x + 22, y + 48, 19, COLORS.ink, 'center');
+      text(ctx, String(idx + 1), x + 22, y + 48, 19, ['harbor','observatory'].includes(world.id) ? '#ffffff' : COLORS.ink, 'center');
       if (done) for (let k = 0; k < done.stars; k++) drawStar(ctx, x + 24 + k * 14, y + 66, 6, COLORS.gold);
       else text(ctx, '7 to find', x + 38, y + 66, 12, current ? '#ffffff' : '#a58bb0', 'center', 700);
       game.buttons.push({ id: `scene:${idx}`, x, y: y + 30, w: 76, h: 44 });
@@ -320,8 +322,17 @@ function drawEndCard(ctx, game) {
 export function render(ctx, game) {
   game.buttons = [];
   drawHud(ctx, game);
-  drawPanel(ctx, game, 'left', PANEL.leftX);
-  drawPanel(ctx, game, 'right', PANEL.rightX);
+  const echoSwap = echoActive(game) && Math.floor(game.elapsed * 2.5) % 2 === 1;
+  drawPanel(ctx, game, echoSwap ? 'right' : 'left', PANEL.leftX);
+  drawPanel(ctx, game, echoSwap ? 'left' : 'right', PANEL.rightX);
+  if (echoActive(game)) {
+    const glow = 0.55 + Math.sin(game.elapsed * 10) * 0.3;
+    ctx.strokeStyle = `rgba(232,78,134,${glow})`; ctx.lineWidth = 6;
+    ctx.strokeRect(PANEL.leftX - 3, PANEL.y - 3, PANEL.w + 6, PANEL.h + 6);
+    ctx.strokeRect(PANEL.rightX - 3, PANEL.y - 3, PANEL.w + 6, PANEL.h + 6);
+    rrect(ctx, 490, 128, 300, 40, 20, COLORS.deepPink);
+    text(ctx, 'TWIN ECHO — HOLD TO BLINK', 640, 154, 19, '#ffffff', 'center');
+  }
   drawChains(ctx, game);
   drawCrystal(ctx, game);
   drawBottom(ctx, game);

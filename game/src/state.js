@@ -16,7 +16,7 @@ export function createGame() {
     score: 0, streak: 0, bestStreak: 0, mistakes: 0, hintsLeft: 3,
     timeLeft: DIFFICULTIES[1].seconds, playing: true, cleared: false, failed: false,
     paused: false, showMap: false, magnifier: false, mouse: { x: 640, y: 360 },
-    marks: [], particles: [], hintPulse: null, pulse: null, lastFindAt: -99, elapsed: 0,
+    marks: [], particles: [], hintPulse: null, pulse: null, echoHeld: false, echoStart: -99, echoCooldownUntil: 0, lastFindAt: -99, elapsed: 0,
     progress: loadProgress(), message: '', messageUntil: 0,
   };
 }
@@ -27,7 +27,7 @@ export function startScene(game, sceneIndex, keepScore = true) {
   game.timeLeft = diff.seconds; game.hintsLeft = diff.hints;
   game.streak = 0; game.mistakes = 0; game.cleared = false; game.failed = false;
   game.playing = true; game.paused = false; game.showMap = false;
-  game.marks = []; game.particles = []; game.hintPulse = null; game.pulse = null; game.lastFindAt = -99;
+  game.marks = []; game.particles = []; game.hintPulse = null; game.pulse = null; game.echoHeld = false; game.echoCooldownUntil = 0; game.lastFindAt = -99;
   if (!keepScore) game.score = 0;
   return game;
 }
@@ -98,6 +98,7 @@ export function tick(game, dt) {
     game.timeLeft -= dt;
     if (game.timeLeft <= 0) { game.timeLeft = 0; game.failed = true; game.playing = false; }
   }
+  if (game.echoHeld && game.elapsed - game.echoStart >= 2) endEcho(game);
   game.marks = game.marks.filter((m) => game.elapsed - m.at < 0.9);
   for (const p of game.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 130 * dt; p.life -= dt; }
   game.particles = game.particles.filter((p) => p.life > 0);
@@ -109,3 +110,18 @@ export function burst(game, x, y, color = '#ff7fae') {
   }
 }
 export function clearedScenes(game) { return Object.keys(game.progress).length; }
+
+// Twin Echo: hold to blink the twins — both pictures swap contents in sync
+// so hiding differences flicker. 2s max, 7s cooldown, no score/time cost,
+// never marks a position.
+export function startEcho(game) {
+  if (!game.playing || game.elapsed < game.echoCooldownUntil) return false;
+  game.echoHeld = true; game.echoStart = game.elapsed;
+  game.message = 'TWIN ECHO — HOLD TO BLINK'; game.messageUntil = game.elapsed + 2.2;
+  return true;
+}
+export function endEcho(game) {
+  if (!game.echoHeld) return;
+  game.echoHeld = false; game.echoCooldownUntil = game.elapsed + 7;
+}
+export function echoActive(game) { return game.echoHeld && game.elapsed - game.echoStart < 2; }

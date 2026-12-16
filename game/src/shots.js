@@ -1,7 +1,5 @@
-// Screenshot staging (?shot=link|pulse|lens|atlas): Bakery session beats,
-// a Star Observatory magnifier hunt, and the six-world atlas.
-import { PANEL } from './config.js';
-import { startScene, findDifference } from './state.js';
+// Screenshot staging (?shot=link|echo|pulse|atlas)
+import { startScene, findDifference, startEcho } from './state.js';
 
 export function applyShot(game, name) {
   if (!name) return false;
@@ -13,16 +11,13 @@ export function applyShot(game, name) {
     game.showMap = true;
     return true;
   }
-  if (name === 'lens') {
-    startScene(game, 38); // Star Observatory — a different world on show
+  if (name === 'echo') {
+    startScene(game, 38); // Star Observatory
     game.score = 0;
     const diffs = game.scene.differences;
-    for (let i = 0; i < 6; i++) { game.elapsed = 8 + i * 6; findDifference(game, diffs[i]); }
-    game.elapsed = 41; game.timeLeft = 82; game.pulse = null;
-    game.magnifier = true;
-    const target = diffs[5];
-    game.mouse = { x: PANEL.rightX + target.x + 42, y: PANEL.y + target.y + 26 };
-    game.message = 'Magnifier on — one still hiding'; game.messageUntil = 99;
+    for (let i = 0; i < 5; i++) { game.elapsed = 8 + i * 6; findDifference(game, diffs[i]); }
+    game.elapsed = 33.4; game.timeLeft = 91; game.pulse = null;
+    startEcho(game); game.elapsed = 33.4; // mid-blink, panels swapped
     game.particles = [];
     return true;
   }
@@ -35,8 +30,8 @@ export function applyShot(game, name) {
     game.elapsed = 27; game.timeLeft = 102;
     game.message = 'Chain x4! The crystal is waking…'; game.messageUntil = 99;
   } else if (name === 'pulse') {
-    find(4, 33);
-    game.elapsed = 34; game.timeLeft = 91;
+    find(4, 33); find(5, 40);
+    game.elapsed = 41; game.timeLeft = 82;
   } else return false;
   game.particles = [];
   return true;
