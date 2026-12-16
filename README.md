@@ -6,7 +6,7 @@
 
 A pink mochi spot-the-difference game for the make.fun competition.
 
-Chain Your Finds. Pulse Toward the Next Hidden Difference.
+Hold to Blink the Twins. Spot the Changes. Link the Clues.
 
 MOCHI MEMORY LINK — 72 SCENES · 504 DIFFERENCES · 6 WORLDS · 3 DIFFICULTIES.
 Two near-identical pictures stand either side of a memory crystal. Every
@@ -17,6 +17,9 @@ one facet of the crystal; find all 7 to complete it.
   Bakery, Star Observatory, Coral Reef, Snow Village — 12 each), each with
   exactly 7 validated differences: recolor, vanish, accessory, pattern,
   grow, shrink. 72 × 7 = 504, every one with a unique id and coordinate.
+- Twin Echo: hold E (or the ECHO button) and both pictures blink-swap in
+  sync for up to 2s (7s cooldown) — hiding differences flicker, found ones
+  stay ringed. It never marks a position.
 - Chain Pulse: at chain x3+ the crystal releases a pulse that glows around
   one hiding difference's neighbourhood — never the exact spot — so keeping
   the chain alive changes how you hunt.
